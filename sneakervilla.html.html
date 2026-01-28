@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sneaker Haven - Premium sneakers like Nike, Jordan, Puma, and more with 3D previews and easy shopping.">
+    <title>Sneaker Haven - Just Do It</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem 2rem;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.3s;
+        }
+        nav a:hover {
+            color: #ff6b35;
+        }
+        .page {
+            display: none;
+            min-height: 100vh;
+        }
+        .page.active {
+            display: block;
+        }
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #1e1e1e, #333);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            animation: slideIn 1s ease-out;
+        }
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeIn 2s;
+        }
+        .btn {
+            background: #ff6b35;
+            color: #fff;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+        .products {
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        .products h2 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .product-card {
+            background: #111;
+            padding: 2rem;
+            border-radius: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        }
+        .threejs-container {
+            height: 250px;
+            margin-bottom: 1rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .product-card h3 {
+            font-size: 1.5rem;
+            margin: 1rem 0;
+        }
+        .product-card p {
+            font-size: 1.2rem;
+            color: #ff6b35;
+        }
+        .cart-list {
+            list-style: none;
+            padding: 0;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .cart-list li {
+            background: #111;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        footer {
+            background: #000;
+            padding: 2rem;
+            text-align: center;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .product-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Sneaker Haven</div>
+        <nav>
+            <ul>
+                <li><a onclick="showPage('home')">Home</a></li>
+                <li><a onclick="showPage('nike')">Nike</a></li>
+                <li><a onclick="showPage('jordan')">Jordan</a></li>
+                <li><a onclick="showPage('puma')">Puma</a></li>
+                <li><a onclick="showPage('adidas')">Adidas</a></li>
+                <li><a onclick="showPage('womens')">Women's</a></li>
+                <li><a onclick="showPage('cart')">Cart (<span id="cart-count">0</span>)</a></li>
+                <li><a onclick="showPage('about')">About</a></li>
+                <li><a onclick="showPage('contact')">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Home Page -->
+    <section id="home" class="page active">
+        <div class="hero">
+            <h1>Just Do It</h1>
+            <p>Step into the future with premium sneakers from Nike, Jordan, and more.</p>
+            <button class="btn" onclick="showPage('nike')">Shop Now</button>
+        </div>
+        <div class="products">
+            <h2>Featured Sneakers</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/350x250?text=Air+Jordan+1" alt="Air Jordan 1">
+                    <h3>Air Jordan 1 High</h3>
+                    <p>$170</p>
+                    <button class="btn add-to-cart" data-product="Air Jordan 1 High" data-price="170">Add to Cart</button>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/350x250?text=Nike+Air+Max" alt="Nike Air Max">
+                    <h3>Nike Air Max 90</h3>
+                    <p>$120</p>
+                    <button class="btn add-to-cart" data-product="Nike Air Max 90" data-price="120">Add to Cart</button>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/350x250?text=Puma+Suede" alt="Puma Suede">
+                    <h3>Puma Suede Classic</h3>
+                    <p>$80</p>
+                    <button class="btn add-to-cart" data-product="Puma Suede Classic" data-price="80">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nike Page -->
+    <section id="nike" class="page">
+        <div class="hero">
+            <h1>Nike Collection</h1>
+            <p>Innovation meets style.</p>
+        </div>
+        <div class="products">
+            <h2>Nike Sneakers</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div id="nike-3d" class="threejs-container"></div>
+                    <h3>Nike Air Force 1</h3>
+                    <p>$110</p>
+                    <button class="btn add-to-cart" data-product="Nike Air Force 1" data-price="110">Add to Cart</button>
+                </div>
+                <div class="product-card">
+                    <div id="nike-3d2" class="threejs-container"></div>
+                    <h3>Nike Dunk Low</h3>
+                    <p>$100</p>
+                    <button class="btn add-to-cart" data-product="Nike Dunk Low" data-price="100">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Jordan Page -->
+    <section id="jordan" class="page">
+        <div class="hero">
+            <h1>Jordan Collection</h1>
+            <p>Rise above the rest.</p>
+        </div>
+        <div class="products">
+            <h2>Jordan Sneakers</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div id="jordan-3d" class="threejs-container"></div>
+                    <h3>Air Jordan 4</h3>
+                    <p>$200</p>
+                    <button class="btn add-to-cart" data-product="Air Jordan 4" data-price="200">Add to Cart</button>
+                </div>
+                <div class="product-card">
+                    <div id="jordan-3d2" class="threejs-container"></div>
+                    <h3>Air Jordan 11</h3>
+                    <p>$220</p>
+                    <button class="btn add-to-cart" data-product="Air Jordan 11" data-price="220">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Puma Page -->
+    <section id="puma" class="page">
+        <div class="hero">
+            <h1>Puma Collection</h1>
+            <p>Forever Faster.</p>
+        </div>
+        <div class="products">
+            <h2>Puma Sneakers</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div id="puma-3d" class="threejs-container"></div>
+                    <h3>Puma RS-X</h3>
+                    <p>$110</p>
+                    <button class="btn add-to-cart" data-product="Puma RS-X" data-price="110">Add to Cart</button>
+                </div>
+                <div class="product-card">
+                    <div id="puma-3d2" class="threejs-container"></div>
+                    <h3>Puma Cali</h3>
+                    <p>$90</p>
+                    <button class="btn add-to-cart" data-product="Puma Cali" data-price="90">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Adidas Page -->
+    <section id="adidas" class="page">
+        <div class="hero">
+            <h1>Adidas Collection</h1>
+            <p>Impossible is Nothing.</p>
+        </div>
+        <div class="products">
+            <h2>Adidas Sneakers</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div id="adidas-3d" class="threejs-container"></div>
+                    <h3>Adidas Samba</h3>
+                    <p>$80</p>
+                    <button class="btn add-to-cart" data-product="Adidas Samba" data-price="80">Add to Cart</button>
+                </div>
+                <div class="product-card">
+                    <div id="adidas-3d2" class="threejs-container"></div>
+                    <h3>Adidas Stan Smith</h3>
+                    <p>$75</p>
+                    <button class="btn add-to-cart" data-product="Adidas Stan Smith" data-price="75">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Women's Page -->
+    <section id="womens" class="page">
+        <div class="hero">
+            <h1>Women's Sports Shoes</h1>
+            <p>Empower your game.</p>
+        </div>
+        <div class="products">
+            <h2>Women's Sneakers</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div id="womens-3d" class="threejs-container"></div>
+                    <h3>Nike Air Zoom Pegasus</h3>
+                    <p>$130</p>
+                    <button class="btn add-to-cart" data-product="Nike Air Zoom Pegasus" data-price="130">Add to Cart</button>
+                </div>
+                <div class="product-card">
+                    <div id="womens-3d2" class="threejs-container"></div>
+                    <h3>Adidas Ultraboost</h3>
+                    <p>$180</p>
+                    <button class="btn add-to-cart" data-product="Adidas Ultraboost" data-price="180">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Page -->
+    <section id="cart" class="page">
+        <div class="hero">
+            <h1>Your Cart</h1>
+            <p>Ready to checkout?</p>
+        </div>
+        <div class="products">
+            <ul id="cart-list" class="cart-list"></ul>
+            <p>Total: $<span id="cart-total">0</span></p>
+            <button class="btn" onclick="alert('Checkout feature coming soon!')">Checkout</button>
+        </div>
+    </section>
+
+    <!-- About Page -->
+    <section id="about" class="page">
+        <div class="hero">
+            <h1>About Sneaker Haven</h1>
+            <p>Bringing you the best sneakers since 2023.</p>
+        </div>
+        <div class="products">
+            <p>We curate premium sneakers with 3D previews for an immersive experience. Quality and style guaranteed.</p>
+        </div>
+    </section>
+
+    <!-- Contact Page -->
+    <section id="contact" class="page">
+        <div class="hero">
+            <h1>Contact Us</h1>
+            <p>Have questions? Reach out.</p>
+        </div>
+        <div class="products">
+            <form onsubmit="alert('Message sent!'); return false;">
+                <input type="text" placeholder="Name" required style="width: 100%; padding: 1rem; margin: 0.5rem 0; border-radius: 10px; border: none;"><br>
+                <input type="email" placeholder="Email" required style="width: 100%; padding: 1rem; margin: 0.5rem 0; border-radius: 10px; border: none;"><br>
+                <textarea placeholder="Message" required style="width: 100%; padding: 1rem; margin: 0.5rem 0; border-radius: 10px; border: none; height: 100px;"></textarea><br>
+                <button class="btn" type="submit">Send</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2023 Sneaker Haven. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Page Navigation
+        function showPage(pageId) {
+            try {
+                document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+                window.scrollTo(0, 0); // Scroll to top on page switch
+            } catch (error
